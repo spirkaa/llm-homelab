@@ -20,7 +20,7 @@
 
 [http.services.hermes.loadBalancer]
   [[http.services.hermes.loadBalancer.servers]]
-    url = "http://192.168.20.105:9119"
+    url = "http://192.168.20.100:9119"
 
 [tls.stores]
   [tls.stores.default]
