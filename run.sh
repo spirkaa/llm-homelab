@@ -48,31 +48,6 @@ git reset --hard
 cd ..
 
 echo ""
-echo -e "${TXT_GREEN}###### Building Strata ######${TXT_CLEAR}"
-mkdir -p Strata
-cd Strata || exit
-# git clone https://github.com/Niko1221/Strata . || (git reset --hard && git pull --rebase)
-sed -i "s|FROM nvidia/cuda:[0-9.]*-devel-ubuntu[0-9.]*|FROM nvidia/cuda:${CUDA_VERSION}-devel-ubuntu${UBUNTU_VERSION}|" Dockerfile
-run_with_retry "docker build (Strata)" docker build \
-  -t git.devmem.ru/projects/llm-homelab/strata:latest \
-  --build-arg CUDA_ARCHITECTURES=$CUDA_DOCKER_ARCH \
-  --progress=plain \
-  .
-git reset --hard
-cd ..
-
-echo ""
-echo -e "${TXT_GREEN}###### Building HyperQwen ######${TXT_CLEAR}"
-mkdir -p hyperqwen
-cd hyperqwen || exit
-git clone https://github.com/syv-ai/HyperQwen . || (git reset --hard && git pull --rebase)
-run_with_retry "docker build (HyperQwen)" docker build \
-  -t ghcr.io/syv-ai/hyperqwen:latest \
-  --progress=plain \
-  .
-cd ..
-
-echo ""
 echo -e "${TXT_GREEN}###### Pulling club-3090 ######${TXT_CLEAR}"
 mkdir -p club-3090
 cd club-3090 || exit
