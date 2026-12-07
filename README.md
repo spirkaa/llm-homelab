@@ -5,6 +5,7 @@
 - [llama-swap](https://github.com/mostlygeek/llama-swap)
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - [club-3090](https://github.com/noonghunna/club-3090)
+- [QEngine](https://github.com/bpx03/QEngine)
 - [Strata](https://github.com/Niko1221/Strata)
 - [open-gpu-kernel-modules](https://github.com/aikitoria/open-gpu-kernel-modules)
 - [gpu-unlock](https://github.com/Zagitta/gpu-unlock)

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/config-schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/docs/config-schema.json
 
 # https://github.com/mostlygeek/llama-swap/wiki/Configuration
 # https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
@@ -382,7 +382,7 @@ models:
             preserve_thinking: false
 
   qwen3.8-flash-next-iq3:
-    # https://github.com/Niko1221/Strata
+    # https://unsloth.ai/docs/models/qwen3.8-next
     proxy: ${macros-docker-proxy}
     cmdStop: ${macros-docker-stop}
     cmd: >
@@ -441,25 +441,20 @@ models:
             preserve_thinking: false
 
   qwen3.8-flash-next:
-    # https://github.com/Niko1221/Strata
-    proxy: ${macros-docker-proxy}
-    cmdStop: ${macros-docker-stop}
+    # https://unsloth.ai/docs/models/qwen3.8-next
+    proxy: http://host.docker.internal:8198
+    cmdStop: >
+      docker compose
+        --project-name club-3090-3
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen3.8-flash-next/qengine/compose/dual/qengine-int4/mtp.yml
+        down
     cmd: >
-      docker run
-        --init --rm
-        --name model-${MODEL_ID}
-        --gpus all --ipc=host --ulimit memlock=-1
-        -e GPU=0,1
-        -e PRESET=UD-Q4_K_XL-256k
-        -e FAMILY=unsloth
-        -e MODEL=UD-Q4_K_XL
-        -e VISION=yes
-        -e KV=int8
-        -e CONTEXT=262144
-        -e STRATA_ALLOWED_HOSTS=llama-swap:8080,llama-swap.ai.devmem.ru,chat.ai.devmem.ru
-        -v /mnt/data0/llm/strata/data:/data
-        -p ${PORT}:8080
-        ghcr.io/niko1221/strata:0.2.27-cuda13
+      docker compose
+        --project-name club-3090-3
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen3.8-flash-next/qengine/compose/dual/qengine-int4/mtp.yml
+        up
+        --no-log-prefix
+    useModelName: qwen3.8-flash-next
     capabilities:
       in:
         - text
@@ -475,18 +470,15 @@ models:
         top_p: 0.95
         top_k: 20
         presence_penalty: 0.0
-        thinking_budget_tokens: 4096
         chat_template_kwargs:
           preserve_thinking: true
           reasoning_effort: medium
       setParamsByID:
         "${MODEL_ID}:xhigh":
-          thinking_budget_tokens: 16384
           chat_template_kwargs:
             preserve_thinking: true
             reasoning_effort: xhigh
         "${MODEL_ID}:low":
-          thinking_budget_tokens: 1024
           chat_template_kwargs:
             preserve_thinking: true
             reasoning_effort: low
@@ -498,29 +490,21 @@ models:
             enable_thinking: false
             preserve_thinking: false
 
-  qwen4-35b-a3b-q4:
+  qwen4-35b-a3b-int6:
     # https://unsloth.ai/docs/models/qwen4
-    proxy: ${macros-docker-proxy}
-    cmdStop: ${macros-docker-stop}
+    proxy: http://host.docker.internal:8233
+    cmdStop: >
+      docker compose
+        --project-name club-3090-4
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/qengine-int6-denseint8-tmp/mtp.yml
+        down
     cmd: >
-      ${macros-docker-llama}
-      --model /app/strata/data/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
-      --mmproj /app/strata/data/Strata-data/models/qwen4-35b-a3b/mmproj-BF16.gguf
-      --port 9931
-      --cors-origins localhost
-      --metrics
-      --verbosity 4
-      --load-mode mlock
-      --ctx-size 524288
-      --batch-size 4096
-      --ubatch-size 2048
-      --parallel 2
-      --cache-type-k q8_0
-      --cache-type-v q8_0
-      --spec-type draft-mtp
-      --spec-draft-n-max 2
-      --load-mode mmap
-      -ot per_layer_token_embd=CPU
+      docker compose
+        --project-name club-3090-4
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/qengine-int6-denseint8-tmp/mtp.yml
+        up
+        --no-log-prefix
+    useModelName: qwen4-35b-a3b
     capabilities:
       in:
         - text
