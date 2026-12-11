@@ -30,7 +30,7 @@ repos:
       - id: pretty-format-yaml
         args: [--autofix, --preserve-quotes, --offset, '2']
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.15.1
+    rev: v2.16.1
     hooks:
       - id: hadolint
   - repo: https://github.com/jumanjihouse/pre-commit-hooks
@@ -40,7 +40,7 @@ repos:
       - id: shfmt
         args: ["-i 2", "-ci"]
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         args: [--fix]
