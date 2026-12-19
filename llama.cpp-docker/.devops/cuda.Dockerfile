@@ -21,7 +21,7 @@ ARG CUDA_DOCKER_ARCH=default
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    gcc-${GCC_VERSION} g++-${GCC_VERSION} build-essential cmake python3 python3-pip git libssl-dev libgomp1 ccache
+    gcc-${GCC_VERSION} g++-${GCC_VERSION} build-essential cmake python3 python3-pip git libssl-dev libgomp1 ccache libnccl-dev=2.31.2-1+cuda13.3 libnccl2=2.31.2-1+cuda13.3
 
 WORKDIR /app
 
@@ -68,7 +68,7 @@ LABEL org.opencontainers.image.created=$BUILD_DATE \
       org.opencontainers.image.source=$IMAGE_SOURCE
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgomp1 curl ffmpeg \
+    && apt-get install -y --no-install-recommends libgomp1 curl ffmpeg libnccl2=2.31.2-1+cuda13.3 \
     && apt-get autoremove -y \
     && apt-get clean -y \
     && rm -rf /tmp/* /var/tmp/* \
