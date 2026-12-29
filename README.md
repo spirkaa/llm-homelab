@@ -39,6 +39,7 @@ After=multi-user.target
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/nvidia-smi --power-limit=280
+ExecStart=/usr/bin/nvidia-smi -lgc 0,1695
 RemainAfterExit=yes
 
 [Install]

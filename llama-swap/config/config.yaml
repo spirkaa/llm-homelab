@@ -1,12 +1,16 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/docs/config-schema.json
 
 # https://github.com/mostlygeek/llama-swap/wiki/Configuration
-# https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
 
 healthCheckTimeout: 600
 logLevel: info
 sendLoadingState: true
 includeAliasesInList: true
+
+metricsMaxInMemory: 5000
+store:
+  path: /app/data/metrics.db
+  persistCaptures: false
 
 macros:
   macros-docker-proxy: http://host.docker.internal:${PORT}
@@ -234,55 +238,6 @@ models:
           chat_template_kwargs:
             enable_thinking: false
 
-  qwen3.6-35b-a3b:
-    # https://unsloth.ai/docs/models/qwen3.6
-    proxy: ${macros-docker-proxy}
-    cmdStop: ${macros-docker-stop}
-    cmd: >
-      ${macros-docker-llama}
-      --model /app/models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-UD-IQ4_NL.gguf
-      --mmproj /app/models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/mmproj-Q8_0.gguf
-      --port 9931
-      --cors-origins localhost
-      --metrics
-      --verbosity 4
-      --load-mode mlock
-      --fit-target 1024
-      --ctx-size 200000
-      --batch-size 2048
-      --ubatch-size 2048
-      --parallel 1
-      --cache-type-k q8_0
-      --cache-type-v q8_0
-      --spec-default
-      --spec-type draft-mtp
-      --spec-draft-n-max 1
-      --spec-draft-p-min 0.75
-      --jinja
-    filters:
-      setParams:
-        temperature: 1.0
-        min_p: 0.0
-        top_p: 0.95
-        top_k: 20
-        presence_penalty: 1.5
-        chat_template_kwargs:
-          preserve_thinking: true
-      setParamsByID:
-        "${MODEL_ID}:coding":
-          temperature: 0.6
-          presence_penalty: 0.0
-        "${MODEL_ID}:instruct":
-          temperature: 0.7
-          top_p: 0.8
-          chat_template_kwargs:
-            enable_thinking: false
-            preserve_thinking: false
-        "${MODEL_ID}:instruct-reasoning":
-          chat_template_kwargs:
-            enable_thinking: false
-            preserve_thinking: false
-
   qwen3.8-27b-dual:
     # https://github.com/noonghunna/club-3090
     proxy: http://host.docker.internal:8110
@@ -496,12 +451,12 @@ models:
     cmdStop: >
       docker compose
         --project-name club-3090-4
-        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/qengine-int6-denseint8-tmp/mtp.yml
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/qengine-int6-denseint8/mtp.yml
         down
     cmd: >
       docker compose
         --project-name club-3090-4
-        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/qengine-int6-denseint8-tmp/mtp.yml
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/qengine-int6-denseint8/mtp.yml
         up
         --no-log-prefix
     useModelName: qwen4-35b-a3b
@@ -512,14 +467,64 @@ models:
       out:
         - text
       tools: true
-      context: 262144
+      context: 524288
     filters:
       setParams:
         temperature: 1.0
         min_p: 0.0
         top_p: 0.95
         top_k: 20
-        presence_penalty: 0.0
+        # presence_penalty: 0.0
+        chat_template_kwargs:
+          preserve_thinking: true
+          reasoning_effort: high
+      setParamsByID:
+        "${MODEL_ID}:xhigh":
+          chat_template_kwargs:
+            preserve_thinking: true
+            reasoning_effort: xhigh
+        "${MODEL_ID}:low":
+          chat_template_kwargs:
+            preserve_thinking: true
+            reasoning_effort: low
+        "${MODEL_ID}:instruct":
+          temperature: 0.7
+          top_p: 0.8
+          presence_penalty: 1.5
+          chat_template_kwargs:
+            enable_thinking: false
+            preserve_thinking: false
+
+  qwen4-35b-a3b-unbound-int6:
+    # https://unsloth.ai/docs/models/qwen4
+    proxy: http://host.docker.internal:8233
+    cmdStop: >
+      docker compose
+        --project-name club-3090-5
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/unbound-int6-denseint8/mtp.yml
+        down
+    cmd: >
+      docker compose
+        --project-name club-3090-5
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/qwen4-35b-a3b/qengine/compose/dual/unbound-int6-denseint8/mtp.yml
+        up
+        --no-log-prefix
+    useModelName: qwen4-35b-a3b
+    capabilities:
+      in:
+        - text
+        - image
+      out:
+        - text
+      tools: true
+      context: 524288
+    filters:
+      setParams:
+        temperature: 1.0
+        min_p: 0.0
+        top_p: 0.95
+        top_k: 20
+        # presence_penalty: 0.0
         chat_template_kwargs:
           preserve_thinking: true
           reasoning_effort: high
@@ -657,39 +662,83 @@ models:
             enable_thinking: false
             preserve_thinking: false
 
-  muse-glimmer-30b:
+  muse-glimmer-1.5-30b:
     # https://unsloth.ai/docs/models/muse-glimmer
-    proxy: ${macros-docker-proxy}
-    cmdStop: ${macros-docker-stop}
+    proxy: http://host.docker.internal:8268
+    cmdStop: >
+      docker compose
+        --project-name club-3090-7
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/muse-glimmer-1.5-30b/qengine/compose/dual/meta-qat-int4/dflash2.yml
+        down
     cmd: >
-      ${macros-docker-llama}
-      --model /app/models/meta-models/Muse-Glimmer-30B-GGUF/Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf
-      --model-draft /app/models/meta-models/Muse-Glimmer-30B-GGUF/dflash-Muse-Glimmer-30B-Q4_K_M.gguf
-      --mmproj /app/models/meta-models/Muse-Glimmer-30B-GGUF/mmproj-Muse-Glimmer-30B-Q4_K_M.gguf
-      --port 9931
-      --cors-origins localhost
-      --metrics
-      --verbosity 4
-      --load-mode mlock
-      --parallel 1
-      --spec-default
-      --spec-type draft-dflash
-      --spec-draft-n-max 15
-      --reasoning-preserve
-      --jinja
+      docker compose
+        --project-name club-3090-7
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/muse-glimmer-1.5-30b/qengine/compose/dual/meta-qat-int4/dflash2.yml
+        up
+        --no-log-prefix
+    useModelName: muse-glimmer-1.5-30b
+    capabilities:
+      in:
+        - text
+        - image
+      out:
+        - text
+      tools: true
+      context: 1048576
     filters:
       setParams:
         temperature: 1.0
         min_p: 0.0
         top_p: 0.95
         top_k: 64
+        chat_template_kwargs:
+          reasoning_effort: xhigh
       setParamsByID:
-        "${MODEL_ID}:xhigh":
+        "${MODEL_ID}:high":
           chat_template_kwargs:
-            reasoning_strength: xhigh
+            reasoning_effort: high
         "${MODEL_ID}:medium":
           chat_template_kwargs:
-            reasoning_strength: medium
+            reasoning_effort: medium
         "${MODEL_ID}:low":
           chat_template_kwargs:
-            reasoning_strength: low
+            reasoning_effort: low
+
+  nemochonk-nano-95b-a7b-preview:
+    # https://unsloth.ai/docs/models/mistral-5-nemochonk
+    proxy: http://host.docker.internal:8260
+    cmdStop: >
+      docker compose
+        --project-name club-3090-6
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/nemochonk-nano-95b-a7b/qengine/compose/dual/mxfp4-fp8/mtp.yml
+        down
+    cmd: >
+      docker compose
+        --project-name club-3090-6
+        -f /home/spirkaa/projects/llm-homelab/club-3090/models/nemochonk-nano-95b-a7b/qengine/compose/dual/mxfp4-fp8/mtp.yml
+        up
+        --no-log-prefix
+    useModelName: nemochonk-nano-95b-a7b
+    capabilities:
+      in:
+        - text
+        - image
+      out:
+        - text
+      tools: true
+      context: 1048576
+    filters:
+      setParams:
+        temperature: 1.0
+        min_p: 0.005
+        top_p: 1.0
+        top_k: 0.0
+        chat_template_kwargs:
+          reasoning_effort: low
+      setParamsByID:
+        "${MODEL_ID}:max":
+          chat_template_kwargs:
+            reasoning_effort: max
+        "${MODEL_ID}:high":
+          chat_template_kwargs:
+            reasoning_effort: high
